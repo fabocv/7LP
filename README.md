@@ -1,11 +1,14 @@
-# Los Siete Límites de Prudencia
+# Los Siete Límites de Prudencia (7LP)
 
-Marco para trabajar con LLMs sin divergencia: limita el contexto, fija criterios de parada, prioriza salidas accionables y declara lo que se deja fuera. Define tres modalidades de trabajo (`M1` explorativa, `M2` convergente, `M3` ejecución) y un cierre de iteración con estado explícito.
+7LP es la abreviación de este marco para trabajar con LLMs sin divergencia: limita el contexto, fija criterios de parada, prioriza salidas accionables y declara lo que se deja fuera. Define tres modalidades de trabajo (`M1` explorativa, `M2` convergente, `M3` ejecución) y un cierre de iteración con estado explícito.
+
+El origen de este marco nace de una forma de trabajo personal para prevalecer la prudencia, ahorro de tokens y de eficiencia, puedes revisar la historia en [el siguiente documento](./origen.md)
 
 ## Archivos
 
 | Archivo | Contenido |
 | :--- | :--- |
+| [`origen.md`](./origen.md) | Documento breve sobre como nació este proyecto |
 | [`los_siete_limites_de_prudencia.md`](./los_siete_limites_de_prudencia.md) | Documento completo del marco. Es la única fuente de verdad. |
 | `README.md` | Este archivo: mapa y uso. No repite reglas. |
 
@@ -35,4 +38,4 @@ El protocolo completo está en la sección 7; no se repite aquí. Resumen operat
 ## Estado
 
 - Marco: v5 definida.
-- Piloto: en curso.
+- Piloto: en curso. `M1 i` ejecutada en A y B con dos LLMs; lectura provisional, aún sin veredicto. Resto de tareas pendientes.
