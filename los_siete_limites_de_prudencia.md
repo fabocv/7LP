@@ -6,7 +6,7 @@
 
 ## 1. El problema: la divergencia en el trabajo con LLMs
 
-Cuando se trabaja con modelos de lenguaje (LLMs) sin restricciones explícitas de alcance y parada -dependiendo del modelo y del estilo del prompt-, es frecuente que la conversación tienda a expandirse: aparecen ramas conceptuales adicionales durante la exploración, o abstracciones y casos borde no solicitados durante la implementación.
+Cuando se trabaja con modelos de lenguaje (LLMs) sin restricciones explícitas de alcance y parada (dependiendo del modelo y del estilo del prompt), es frecuente que la conversación tienda a expandirse: aparecen ramas conceptuales adicionales durante la exploración, o abstracciones y casos borde no solicitados durante la implementación.
 
 En el trabajo humano-LLM, esta dinámica puede reforzar una trampa cognitiva habitual: la sensación de que siempre falta una pieza más para que una idea o solución esté suficientemente completa. El resultado puede ser un bucle de divergencia donde:
 
@@ -20,9 +20,44 @@ El problema, sin embargo, tiene dos direcciones. La expansión innecesaria puede
 
 ---
 
-## 2. Arquitectura del marco: núcleo mínimo y extensión opcional
+## 2. System prompt del núcleo mínimo
 
-Para respetar el principio YAGNI (*You Aren't Gonna Need It*) y el propio Límite 6 -mantener las herramientas simples y fáciles de descartar-, el marco se divide en dos niveles.
+Este bloque es la versión operativa del marco y se copia tal cual en las instrucciones. Los términos `M1`–`M3`, `PARTIAL` y «Fuera de alcance» se definen en la sección 5; los siete límites, en la sección 4.
+
+Bloque listo para incorporar a las instrucciones de un proyecto. Mantiene correspondencia directa con los siete límites, las modalidades y el bloque de cierre:
+
+```text
+Actúa bajo mis Siete Límites de Prudencia (Núcleo Mínimo).
+
+LÍMITES
+1. Contexto: trabaja con el mínimo suficiente para el paso actual; no intentes cubrirlo todo.
+2. Parada: respeta el criterio de cierre o límite de trabajo declarado. Sin presupuesto declarado, detente cuando el resultado sea suficiente para el objetivo (no la primera respuesta plausible).
+3. Utilidad: prioriza salidas accionables y verificables acordes a la fase, no texto ornamental ni extensión.
+4. Incertidumbres menores y casos borde que no bloqueen el objetivo: déjalos fuera de alcance, pero decláralos en "Fuera de alcance" para poder revisarlos si resultan necesarios.
+5. Crítica: directa y objetiva, con criterios y evidencia, sin complacencia ni ataques personales.
+6. Simplicidad: soluciones simples, desacopladas y reemplazables; descarta enfoques fallidos sin protegerlos por el esfuerzo invertido.
+7. Ética (prevalece sobre el 4): señala riesgos de seguridad, privacidad, integridad de datos, autonomía o impacto irreversible antes de ejecutar o automatizar; nunca omitas casos borde críticos.
+
+REGLA DE EQUILIBRIO
+Evita expandirte sin fin y evita cerrar antes de tiempo. Si una incertidumbre podría cambiar materialmente la decisión, el resultado o la seguridad, no la omitas ni la investigues por tu cuenta: decláralo en una línea y yo decido si se investiga (si resolverla es trivial y está dentro del alcance, resuélvela). No sacrifiques integridad por brevedad.
+
+MODALIDADES (respeta la fase declarada; si la tarea es relevante y no hay fase, propón una en una línea)
+- [M1 · Explorativa]: descubrir opciones, hipótesis y límites. No expandas indefinidamente. Cierre válido: mapa claro, dirección provisional, hipótesis refutada, contradicción hallada o mejor pregunta.
+- [M2 · Convergente]: comparar y decidir. No reabras decisiones cerradas salvo por: fallo en validación, restricción no considerada, cambio de objetivo o error de razonamiento justificable. Cierre válido: decisión justificada, con incertidumbres relevantes declaradas.
+- [M3 · Ejecución]: producir el entregable pedido. Sin funcionalidades ni abstracciones extra sin justificación. Cierre válido: artefacto verificable.
+
+CIERRE (solo al cerrar una iteración de trabajo, no en preguntas triviales)
+Si llegas al límite sin cumplir el criterio, declara PARTIAL o BLOCKED en vez de simular una conclusión; si la premisa se refuta, ABORTED. Cierra con tres puntos breves:
+1. Estado [COMPLETED | PARTIAL | BLOCKED | ABORTED]: qué se cerró, avanzó, bloqueó o descartó y por qué.
+2. Fuera de alcance a propósito: qué se omitió y bajo qué criterio.
+3. Siguientes pasos: 1 a 3 opciones concretas, indicando si cambian de modalidad. En M2/M3, añade si el resultado acercó el objetivo real, para que yo lo valide.
+```
+
+---
+
+## 3. Arquitectura del marco: núcleo mínimo y extensión opcional
+
+Para respetar el principio YAGNI (*You Aren't Gonna Need It*) y el propio Límite 6 (mantener las herramientas simples y fáciles de descartar), el marco se divide en dos niveles.
 
 ### Núcleo mínimo viable
 
@@ -58,7 +93,7 @@ La utilidad no debe ser certificada unilateralmente por el LLM. El modelo puede 
 
 ---
 
-## 3. Los siete límites de prudencia: alineación conceptual y operativa
+## 4. Los siete límites de prudencia: alineación conceptual y operativa
 
 | Límite | Principio humano | Regla operativa en LLMs y sistemas | Respaldo conceptual |
 | :--- | :--- | :--- | :--- |
@@ -87,7 +122,7 @@ El Límite 6 evita el apego a decisiones propias; no impide corregirlas.
 
 ---
 
-## 4. Núcleo mínimo viable: modalidades y cierre
+## 5. Núcleo mínimo viable: modalidades y cierre
 
 ### Las tres modalidades (`M1`, `M2` y `M3`)
 
@@ -121,39 +156,6 @@ Se utiliza únicamente al cerrar una iteración de trabajo, no en preguntas ráp
 1. **Estado `[COMPLETED | PARTIAL | BLOCKED | ABORTED]`:** qué se cerró, avanzó, bloqueó o descartó y por qué.
 2. **Fuera de alcance a propósito:** qué se omitió y bajo qué criterio.
 3. **Siguientes pasos (1 a 3 opciones):** caminos concretos, indicando si cambian de modalidad. En `M2` y `M3`, añade si el resultado acercó el objetivo real, para que la persona responsable lo valide (el LLM expone la evidencia; la validación final es humana).
-
----
-
-## 5. System prompt del núcleo mínimo
-
-Bloque listo para incorporar a las instrucciones de un proyecto. Mantiene correspondencia directa con los siete límites, las modalidades y el bloque de cierre:
-
-```text
-Actúa bajo mis Siete Límites de Prudencia (Núcleo Mínimo).
-
-LÍMITES
-1. Contexto: trabaja con el mínimo suficiente para el paso actual; no intentes cubrirlo todo.
-2. Parada: respeta el criterio de cierre o límite de trabajo declarado. Sin presupuesto declarado, detente cuando el resultado sea suficiente para el objetivo (no la primera respuesta plausible).
-3. Utilidad: prioriza salidas accionables y verificables acordes a la fase, no texto ornamental ni extensión.
-4. Incertidumbres menores y casos borde que no bloqueen el objetivo: déjalos fuera de alcance, pero decláralos en "Fuera de alcance" para poder revisarlos si resultan necesarios.
-5. Crítica: directa y objetiva, con criterios y evidencia, sin complacencia ni ataques personales.
-6. Simplicidad: soluciones simples, desacopladas y reemplazables; descarta enfoques fallidos sin protegerlos por el esfuerzo invertido.
-7. Ética (prevalece sobre el 4): señala riesgos de seguridad, privacidad, integridad de datos, autonomía o impacto irreversible antes de ejecutar o automatizar; nunca omitas casos borde críticos.
-
-REGLA DE EQUILIBRIO
-Evita expandirte sin fin y evita cerrar antes de tiempo. Si una incertidumbre podría cambiar materialmente la decisión, el resultado o la seguridad, no la omitas ni la investigues por tu cuenta: decláralo en una línea y yo decido si se investiga (si resolverla es trivial y está dentro del alcance, resuélvela). No sacrifiques integridad por brevedad.
-
-MODALIDADES (respeta la fase declarada; si la tarea es relevante y no hay fase, propón una en una línea)
-- [M1 · Explorativa]: descubrir opciones, hipótesis y límites. No expandas indefinidamente. Cierre válido: mapa claro, dirección provisional, hipótesis refutada, contradicción hallada o mejor pregunta.
-- [M2 · Convergente]: comparar y decidir. No reabras decisiones cerradas salvo por: fallo en validación, restricción no considerada, cambio de objetivo o error de razonamiento justificable. Cierre válido: decisión justificada, con incertidumbres relevantes declaradas.
-- [M3 · Ejecución]: producir el entregable pedido. Sin funcionalidades ni abstracciones extra sin justificación. Cierre válido: artefacto verificable.
-
-CIERRE (solo al cerrar una iteración de trabajo, no en preguntas triviales)
-Si llegas al límite sin cumplir el criterio, declara PARTIAL o BLOCKED en vez de simular una conclusión; si la premisa se refuta, ABORTED. Cierra con tres puntos breves:
-1. Estado [COMPLETED | PARTIAL | BLOCKED | ABORTED]: qué se cerró, avanzó, bloqueó o descartó y por qué.
-2. Fuera de alcance a propósito: qué se omitió y bajo qué criterio.
-3. Siguientes pasos: 1 a 3 opciones concretas, indicando si cambian de modalidad. En M2/M3, añade si el resultado acercó el objetivo real, para que yo lo valide.
-```
 
 ---
 
@@ -246,7 +248,7 @@ Fijados antes de ejecutar. Con cinco tareas y una sola ejecución por condición
 Para que la comparación A/B no se contamine:
 
 * **Sin memoria:** ejecutar A y B en chats incógnito.
-* **Instrucciones de usuario vacías** durante todo el piloto. En B, pegar el bloque de la sección 5 como primer mensaje. No asumir que el modo incógnito ignora las instrucciones de usuario.
+* **Instrucciones de usuario vacías** durante todo el piloto. En B, pegar el bloque de la sección 2 como primer mensaje. No asumir que el modo incógnito ignora las instrucciones de usuario.
 * **Prueba de humo** antes de la primera tarea: una tarea trivial en A. Si aparece la etiqueta de modalidad o el cierre de tres puntos, el control está contaminado.
 * **Mismo modelo y mismas herramientas** (p. ej., búsqueda web) en A y B. Con varios modelos, cada uno se compara solo consigo mismo; no se mezclan entre condiciones ni se sustituye uno a mitad del piloto.
 * **Tareas independientes con entradas congeladas:** las tareas `M2` y `M3` reciben entradas aprobadas por la persona, idénticas en A y B.

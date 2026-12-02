@@ -13,17 +13,18 @@ Marco para trabajar con LLMs sin divergencia: limita el contexto, fija criterios
 
 | Sección | Qué contiene |
 | :--- | :--- |
-| 1–2 | Problema y arquitectura (núcleo mínimo y módulos opcionales). |
-| 3 | Los siete límites y cómo se resuelven sus tensiones. |
-| 4 | Modalidades `M1`–`M3`, estados de cierre y bloque de cierre. |
-| 5 | **System prompt del núcleo mínimo** (el bloque para copiar). |
+| 1 | El problema: la divergencia en el trabajo con LLMs. |
+| 2 | **System prompt del núcleo mínimo** (el bloque para copiar). |
+| 3 | Arquitectura (núcleo mínimo y módulos opcionales). |
+| 4 | Los siete límites y cómo se resuelven sus tensiones. |
+| 5 | Modalidades `M1`–`M3`, estados de cierre y bloque de cierre. |
 | 6 | Módulos opcionales para agentes y flujos complejos. |
-| 7 | Protocolo del piloto: métricas, umbrales de decisión, parada. |
+| 7 | Protocolo del piloto: métricas, umbrales, aislamiento y parada. |
 | 8 | Referencias. |
 
 ## Cómo usarlo
 
-1. Copia el bloque de la sección 5 en las instrucciones de usuario o de proyecto de tu LLM.
+1. Copia el bloque de la sección 2 en las instrucciones de usuario o de proyecto de tu LLM.
 2. Declara la fase al empezar una tarea: `[M1 · Explorativa]`, `[M2 · Convergente]` o `[M3 · Ejecución]`. Si no la declaras, el LLM propone una.
 3. Al cerrar una iteración, el LLM entrega el bloque de tres puntos: estado, fuera de alcance a propósito y siguientes pasos. En `M2` y `M3` también indica si el resultado acercó el objetivo real, y la validación final es tuya.
 
