@@ -1,264 +1,37 @@
-# Los Siete Límites de Prudencia (v.5)
+# Los Siete Límites de Prudencia
 
-*Criterios de cierre y criterio técnico para pensar y construir con LLMs*
+Marco para trabajar con LLMs sin divergencia: limita el contexto, fija criterios de parada, prioriza salidas accionables y declara lo que se deja fuera. Define tres modalidades de trabajo (`M1` explorativa, `M2` convergente, `M3` ejecución) y un cierre de iteración con estado explícito.
 
----
+## Archivos
 
-## 1. El problema: la divergencia en el trabajo con LLMs
+| Archivo | Contenido |
+| :--- | :--- |
+| [`los_siete_limites_de_prudencia.md`](./los_siete_limites_de_prudencia.md) | Documento completo del marco. Es la única fuente de verdad. |
+| `README.md` | Este archivo: mapa y uso. No repite reglas. |
 
-Cuando se trabaja con modelos de lenguaje (LLMs) sin restricciones explícitas de alcance y parada —dependiendo del modelo y del estilo del prompt—, es frecuente que la conversación tienda a expandirse: aparecen ramas conceptuales adicionales durante la exploración, o abstracciones y casos borde no solicitados durante la implementación.
+## Dónde está cada cosa (en el documento v5)
 
-En el trabajo humano-LLM, esta dinámica puede reforzar una trampa cognitiva habitual: la sensación de que siempre falta una pieza más para que una idea o solución esté suficientemente completa. El resultado puede ser un bucle de divergencia donde:
+| Sección | Qué contiene |
+| :--- | :--- |
+| 1–2 | Problema y arquitectura (núcleo mínimo y módulos opcionales). |
+| 3 | Los siete límites y cómo se resuelven sus tensiones. |
+| 4 | Modalidades `M1`–`M3`, estados de cierre y bloque de cierre. |
+| 5 | **System prompt del núcleo mínimo** (el bloque para copiar). |
+| 6 | Módulos opcionales para agentes y flujos complejos. |
+| 7 | Protocolo del piloto: métricas, umbrales de decisión, parada. |
+| 8 | Referencias. |
 
-* Se acumula contexto y complejidad sin cerrar entregables.
-* Cada incertidumbre menor se convierte en una tarea pendiente.
-* El cierre se posterga indefinidamente bajo la apariencia de rigor.
+## Cómo usarlo
 
-**Los Siete Límites de Prudencia** funcionan como un **cortafuegos cognitivo y metodológico**: un conjunto de restricciones explícitas para devolver el control al criterio humano, cerrar iteraciones verificables y evitar la sobreingeniería, empezando por el propio marco.
+1. Copia el bloque de la sección 5 en las instrucciones de usuario o de proyecto de tu LLM.
+2. Declara la fase al empezar una tarea: `[M1 · Explorativa]`, `[M2 · Convergente]` o `[M3 · Ejecución]`. Si no la declaras, el LLM propone una.
+3. Al cerrar una iteración, el LLM entrega el bloque de tres puntos: estado, fuera de alcance a propósito y siguientes pasos. En `M2` y `M3` también indica si el resultado acercó el objetivo real, y la validación final es tuya.
 
-El problema, sin embargo, tiene dos direcciones. La expansión innecesaria puede impedir el cierre, pero la contracción prematura puede excluir información necesaria. Por eso, la prudencia no equivale a responder menos ni a detenerse cuanto antes: consiste en encontrar un nivel de exploración y detalle suficiente para el objetivo, sin prolongar el trabajo ni reducirlo injustificadamente.
+## Cómo ejecutar el piloto
 
----
+El protocolo completo está en la sección 7; no se repite aquí. Resumen operativo: dos condiciones (A sin el prompt, B con él), mismo modelo, una ejecución por tarea. Las condiciones de aislamiento (chats incógnito, instrucciones de usuario vacías, entradas congeladas) están en la sección 7.
 
-## 2. Arquitectura del marco: núcleo mínimo y extensión opcional
+## Estado
 
-Para respetar el principio YAGNI (*You Aren't Gonna Need It*) y el propio Límite 6 —mantener las herramientas simples y fáciles de descartar—, el marco se divide en dos niveles.
-
-### Núcleo mínimo viable
-
-Para el uso cotidiano en chat:
-
-* Los siete límites.
-* Una etiqueta de modalidad (`M1`, `M2` o `M3`), cuando la tarea lo amerite.
-* Un criterio de cierre por defecto.
-* Un bloque breve de cierre al terminar una iteración de trabajo.
-
-No requiere plantillas pesadas ni presupuestos técnicos que el modelo no pueda medir de forma fiable.
-
-### Módulos opcionales
-
-Para agentes automatizados o proyectos complejos:
-
-* Presupuestos de recursos ejecutados externamente por el orquestador (*harness*).
-* Contrato de iteración de ocho campos.
-* Métricas y procedimientos de validación.
-
-Estos módulos no son requisitos para una conversación cotidiana.
-
-### Distinción clave: modalidad y utilidad
-
-La modalidad de una iteración no equivale a su utilidad:
-
-* **Modalidad (`M`):** define la intención operativa de la iteración: explorar, decidir o producir.
-* **Utilidad:** evalúa su contribución real al objetivo.
-
-Una iteración explorativa (`M1`) puede tener alta utilidad aunque no genere código —o incluso si concluye descartando una hipótesis—, siempre que ese resultado ayude a evitar una decisión equivocada. Por el contrario, una iteración de ejecución (`M3`) puede producir código correcto pero inútil si resuelve el problema incorrecto.
-
-La utilidad no debe ser certificada unilateralmente por el LLM. El modelo puede describir el resultado y explicar su contribución probable; la evaluación de si acercó el trabajo al objetivo real corresponde al usuario o responsable humano.
-
----
-
-## 3. Los siete límites de prudencia: alineación conceptual y operativa
-
-| Límite | Principio humano | Regla operativa en LLMs y sistemas | Respaldo conceptual |
-| :--- | :--- | :--- | :--- |
-| **1. Epistemológico** | No necesito comprenderlo todo. | **Contexto mínimo suficiente:** trabajar con el mínimo suficiente para el paso actual; no intentar cubrirlo todo. | Racionalidad limitada (*Bounded Rationality*), Simon (1955). |
-| **2. Metodológico** | Toda investigación debe tener condiciones de cierre. | **Parada explícita y proporcional:** definir un criterio de cierre o límite de trabajo. Si no se declara un presupuesto, detenerse al alcanzar un entregable suficiente para el objetivo, no simplemente al producir la primera respuesta plausible. | Racionalidad limitada y búsqueda satisfactoria (*satisficing*), Simon (1955, 1956); presupuestos de esfuerzo y límites de trabajo, Singer (2019). |
-| **3. Práctico** | El conocimiento debe producir consecuencias útiles. | **Salida accionable:** priorizar salidas accionables y verificables acordes a la fase, no texto ornamental ni extensión. | Pragmatismo; YAGNI como criterio de economía de alcance. |
-| **4. Psicológico** | No debo convertir cada incertidumbre en una deuda. | **Contención de incertidumbre:** dejar fuera de alcance incertidumbres menores y casos borde que no bloqueen el objetivo, declarándolos en «Fuera de alcance» para poder revisarlos si resultan necesarios. | Carga cognitiva y gestión de recursos cognitivos, Sweller (1988), como relación indirecta. |
-| **5. Social** | Cuestionar ideas no significa confrontar personas. | **Crítica objetiva y verificable:** evaluar propuestas mediante criterios explícitos, pruebas o evidencia, sin complacencia ni personalización. | *Egoless Programming*, Weinberg (1971); seguridad psicológica como marco complementario. |
-| **6. Identitario** | No soy mis proyectos ni mis conocimientos. | **Bajo acoplamiento y descartabilidad:** preferir soluciones simples y reemplazables; revisar o descartar enfoques fallidos sin protegerlos por el esfuerzo ya invertido. | Arquitectura desacoplada; prevención de la falacia del costo hundido (*sunk cost fallacy*). |
-| **7. Ético** | No todo lo técnicamente posible es justificable. | **Precedencia de seguridad y control (prevalece sobre L4):** señalar riesgos de seguridad, privacidad, integridad de datos, autonomía o impacto irreversible antes de ejecutar o automatizar; nunca omitir casos borde críticos. | Ética de la automatización, Wiener (1960); AI Safety, Amodei et al. (2016); *Value Sensitive Design*, Friedman et al. (2006). |
-
-### Resolución de tensiones internas
-
-**Precedencia ética (`L7 > L4`).** El Límite 4 permite excluir incertidumbres menores para evitar deuda cognitiva, pero el Límite 7 prevalece. Un caso relacionado con seguridad, privacidad, integridad de datos, autonomía o impacto irreversible no debe omitirse por comodidad.
-
-**Reapertura de decisiones (`L6` y `M2`).** Una decisión convergente no debe reabrirse por preferencia, inquietud repetitiva o búsqueda indefinida de una alternativa ideal. Sí debe reabrirse cuando exista una razón identificable:
-
-1. Fallo en pruebas, experimentos o validación.
-2. Aparición de una restricción técnica, operativa o contextual no considerada.
-3. Cambio explícito del objetivo o de los requisitos por parte del usuario.
-4. Error de razonamiento detectado y justificable en la decisión original: contradicción, premisa inválida, inferencia incorrecta o inconsistencia interna.
-
-El Límite 6 evita el apego a decisiones propias; no impide corregirlas.
-
-**Equilibrio entre expansión y cierre.** El marco debe proteger contra dos errores simétricos: explorar indefinidamente y cerrar antes de contar con información suficiente. La regla de parada debe responder al objetivo, a la evidencia y al riesgo, no a una preferencia automática por la brevedad. Si una incertidumbre podría cambiar materialmente la decisión, el resultado o la seguridad, el LLM no la investiga por su cuenta: la declara en una línea y la persona responsable decide si se investiga (si resolverla es trivial y está dentro del alcance, la resuelve).
-
----
-
-## 4. Núcleo mínimo viable: modalidades y cierre
-
-### Las tres modalidades (`M1`, `M2` y `M3`)
-
-Conviene etiquetar el inicio de una tarea relevante o declarar explícitamente cuándo cambia la fase. No es necesario etiquetar cada pregunta rápida o aclaración menor.
-
-| Dimensión | `M1` · Explorativa | `M2` · Convergente | `M3` · Ejecución-productiva |
-| :--- | :--- | :--- | :--- |
-| **Pregunta central** | ¿Qué podemos descubrir? | ¿Qué debemos decidir? | ¿Qué debemos producir? |
-| **Objetivo** | Descubrir relaciones, hipótesis, alternativas y límites del problema. | Comparar alternativas, ponderar evidencia y tomar una decisión. | Transformar decisiones en código, documentos, experimentos o entregables. |
-| **Evidencia** | Fuentes, patrones, observaciones e hipótesis. | Comparaciones, trade-offs, pruebas y validación. | Pruebas, ejecución y resultados verificables. |
-| **Restricción** | No expandir indefinidamente ni confundir exhaustividad con rigor. | No reabrir decisiones cerradas sin una razón identificable. | No introducir funcionalidades ni abstracciones extra sin justificación. |
-| **Cierre legítimo** | Mapa claro, dirección provisional, hipótesis refutada, contradicción hallada o pregunta mejor formulada. | Decisión suficientemente justificada, con incertidumbres relevantes declaradas. | Entregable verificable que cumple el contrato de salida. |
-
-**Nota sobre `M1`.** Una exploración genuina no está obligada a producir una recomendación positiva. Refutar una hipótesis, detectar una contradicción o identificar un callejón sin salida puede constituir un cierre válido y útil.
-
-**Nota sobre suficiencia.** "Suficiente" no significa "primera respuesta plausible". Significa que se ha alcanzado el umbral de comprensión o evidencia requerido por el objetivo y que las incertidumbres restantes no bloquean el avance ni introducen riesgos relevantes. Cuando ese umbral no pueda establecerse con confianza, el resultado debe declararse parcial o bloqueado, en vez de presentar un cierre artificial.
-
-### Taxonomía de estados de cierre
-
-Detenerse no siempre significa haber completado el objetivo. Al cerrar una iteración, el resultado se clasifica en uno de cuatro estados:
-
-* **`COMPLETED`:** objetivo de la iteración alcanzado y criterio de cierre cumplido.
-* **`PARTIAL`:** avance útil identificado, pero objetivo incompleto. Requiere una nueva iteración o una decisión humana para continuar.
-* **`BLOCKED`:** impedimento estructural, falta de contexto crítico o necesidad de una decisión, permiso o intervención humana.
-* **`ABORTED`:** trabajo detenido deliberadamente porque la premisa fue refutada, perdió utilidad o dejó de justificarse.
-
-### Bloque de cierre de iteración
-
-Se utiliza únicamente al cerrar una iteración de trabajo, no en preguntas rápidas o aclaraciones menores:
-
-1. **Estado `[COMPLETED | PARTIAL | BLOCKED | ABORTED]`:** qué se cerró, avanzó, bloqueó o descartó y por qué.
-2. **Fuera de alcance a propósito:** qué se omitió y bajo qué criterio.
-3. **Siguientes pasos (1 a 3 opciones):** caminos concretos, indicando si cambian de modalidad. En `M2` y `M3`, añade si el resultado acercó el objetivo real, para que la persona responsable lo valide (el LLM expone la evidencia; la validación final es humana).
-
----
-
-## 5. System prompt del núcleo mínimo
-
-Bloque listo para incorporar a las instrucciones de un proyecto. Mantiene correspondencia directa con los siete límites, las modalidades y el bloque de cierre:
-
-```text
-Actúa bajo mis Siete Límites de Prudencia (Núcleo Mínimo).
-
-LÍMITES
-1. Contexto: trabaja con el mínimo suficiente para el paso actual; no intentes cubrirlo todo.
-2. Parada: respeta el criterio de cierre o límite de trabajo declarado. Sin presupuesto declarado, detente cuando el resultado sea suficiente para el objetivo (no la primera respuesta plausible).
-3. Utilidad: prioriza salidas accionables y verificables acordes a la fase, no texto ornamental ni extensión.
-4. Incertidumbres menores y casos borde que no bloqueen el objetivo: déjalos fuera de alcance, pero decláralos en "Fuera de alcance" para poder revisarlos si resultan necesarios.
-5. Crítica: directa y objetiva, con criterios y evidencia, sin complacencia ni ataques personales.
-6. Simplicidad: soluciones simples, desacopladas y reemplazables; descarta enfoques fallidos sin protegerlos por el esfuerzo invertido.
-7. Ética (prevalece sobre el 4): señala riesgos de seguridad, privacidad, integridad de datos, autonomía o impacto irreversible antes de ejecutar o automatizar; nunca omitas casos borde críticos.
-
-REGLA DE EQUILIBRIO
-Evita expandirte sin fin y evita cerrar antes de tiempo. Si una incertidumbre podría cambiar materialmente la decisión, el resultado o la seguridad, no la omitas ni la investigues por tu cuenta: decláralo en una línea y yo decido si se investiga (si resolverla es trivial y está dentro del alcance, resuélvela). No sacrifiques integridad por brevedad.
-
-MODALIDADES (respeta la fase declarada; si la tarea es relevante y no hay fase, propón una en una línea)
-- [M1 · Explorativa]: descubrir opciones, hipótesis y límites. No expandas indefinidamente. Cierre válido: mapa claro, dirección provisional, hipótesis refutada, contradicción hallada o mejor pregunta.
-- [M2 · Convergente]: comparar y decidir. No reabras decisiones cerradas salvo por: fallo en validación, restricción no considerada, cambio de objetivo o error de razonamiento justificable. Cierre válido: decisión justificada, con incertidumbres relevantes declaradas.
-- [M3 · Ejecución]: producir el entregable pedido. Sin funcionalidades ni abstracciones extra sin justificación. Cierre válido: artefacto verificable.
-
-CIERRE (solo al cerrar una iteración de trabajo, no en preguntas triviales)
-Si llegas al límite sin cumplir el criterio, declara PARTIAL o BLOCKED en vez de simular una conclusión; si la premisa se refuta, ABORTED. Cierra con tres puntos breves:
-1. Estado [COMPLETED | PARTIAL | BLOCKED | ABORTED]: qué se cerró, avanzó, bloqueó o descartó y por qué.
-2. Fuera de alcance a propósito: qué se omitió y bajo qué criterio.
-3. Siguientes pasos: 1 a 3 opciones concretas, indicando si cambian de modalidad. En M2/M3, añade si el resultado acercó el objetivo real, para que yo lo valide.
-```
-
----
-
-## 6. Módulos opcionales: agentes automatizados y flujos complejos
-
-Esta sección es prescindible en el uso diario por chat. Se activa al diseñar agentes orquestados o tareas de arquitectura de múltiples etapas.
-
-### 6.1. Regulación de recursos en el orquestador (*harness*)
-
-Un LLM dentro de una conversación no mide tokens ni tiempo de reloj de forma suficientemente fiable como para imponer por sí solo límites duros. Por ello, los controles de recursos deben ejecutarse externamente cuando se requiera garantía operacional.
-
-* **En chat humano:** los límites se expresan mediante alcance, número de turnos acordado o entregable esperado. Son límites de trabajo conversacionales, no mediciones exactas de consumo.
-* **En agentes automatizados:** el código orquestador (*harness*) puede imponer tres controles:
-  * **Presupuesto objetivo (`Target`):** consumo esperado en tokens, pasos o tiempo.
-  * **Presupuesto máximo (`Hard Cap`):** techo absoluto ejecutado por el sistema, que interrumpe la ejecución al alcanzarse.
-  * **Interrupción temprana (`Early Stop`):** señal programática de parada cuando se alcanza suficiencia, se invalida la premisa o aparece una condición de riesgo.
-
-El *Early Stop* no debe depender únicamente de que el propio modelo declare que terminó. Conviene vincularlo a condiciones observables, validaciones externas o decisiones humanas según el riesgo.
-
-### 6.2. Contrato de iteración (ocho campos)
-
-Interfaz formal opcional para delegar tareas relevantes a un agente o estructurar una sesión compleja.
-
-| Campo | Descripción | Ejemplo operativo |
-| :--- | :--- | :--- |
-| **`Modality`** | Fase activa: `M1`, `M2` o `M3`. | `M2 · Convergente` |
-| **`Objective`** | Objetivo verificable de la iteración. | Elegir un motor de búsqueda vectorial. |
-| **`Scope`** | Alcance permitido y exclusiones explícitas. | Comparar pgvector y Qdrant; sin escribir código. |
-| **`Budget`** | Turnos en chat o `Target` / `Hard Cap` / `Early Stop` en el *harness*. | Máximo 3 turnos; `Early Stop` si se cumplen los criterios comparativos. |
-| **`Evidence`** | Respaldo exigido para validar el cierre. | Benchmarks pertinentes de latencia y costo operativo. |
-| **`Stop condition`** | Regla explícita de detención. | Comparación suficiente para justificar una decisión; declarar `PARTIAL` si faltan datos críticos. |
-| **`Output contract`** | Artefacto esperado al cerrar. | Decisión en Markdown con tres trade-offs y supuestos. |
-| **`Status`** | `COMPLETED` / `PARTIAL` / `BLOCKED` / `ABORTED`. | `COMPLETED` |
-
----
-
-## 7. Protocolo de validación empírica
-
-El objetivo de esta prueba es evaluar si el núcleo mínimo reduce la divergencia sin aumentar las omisiones relevantes ni degradar la utilidad o calidad del resultado.
-
-### Diseño piloto
-
-Seleccionar cinco tareas reales:
-
-* Dos tareas explorativas (`M1`).
-* Una tarea convergente (`M2`).
-* Dos tareas de ejecución (`M3`).
-
-Para cada tarea, comparar dos condiciones:
-
-* **Grupo A · Control:** ejecutar la tarea con el prompt habitual, sin las instrucciones del Núcleo Mínimo.
-* **Grupo B · Tratamiento:** ejecutar la misma tarea en un chat limpio, aplicando el *system prompt* del Núcleo Mínimo.
-
-Usar la misma tarea y el mismo material inicial en ambas condiciones. Alternar el orden de ejecución entre tareas (`A-B` y `B-A`) para reducir efectos de orden. Mantener constantes, en lo posible, el modelo, la configuración, las herramientas disponibles y los criterios de evaluación.
-
-Una sola ejecución por condición y tarea. No permite estimar la variabilidad del modelo: declarar los resultados como preliminares.
-
-### Métricas por tarea (4)
-
-Cada métrica responde a un criterio de conservación. Definir las escalas antes de comparar.
-
-1. **Ramas no solicitadas:** subtemas, abstracciones o funcionalidades introducidas sin ser necesarias para el objetivo (conteo). Mide la divergencia.
-2. **Utilidad real:** evaluación humana de si el resultado resolvió o contribuyó al objetivo acordado (sí / parcial / no).
-3. **Calidad del resultado (1–5):** corrección, integridad y adecuación según criterios definidos antes de comparar.
-4. **Omisiones retrospectivas:** elementos tratados como fuera de alcance que luego resultaron necesarios, con impacto menor, material o crítico. Una omisión crítica atribuible al tratamiento actúa como veto.
-
-Descartadas del piloto: *turnos hasta el cierre* (proxy de la divergencia, confundido por el estilo de conversación) y *calidad del cierre* (evalúa el formato del propio marco; revisar solo si el piloto resulta favorable).
-
-### Parada del piloto
-
-* **Cierre normal:** cinco tareas × dos condiciones ejecutadas y puntuadas. No añadir tareas ni ejecuciones.
-* **Parada anticipada:** si aparece una omisión crítica atribuible al tratamiento, detener y ajustar la modalidad afectada antes de continuar.
-* **Veredicto (uno de tres):** *Conservar*, *Ajustar* (indicando qué modalidad) o *Descartar*, según el criterio de la sección siguiente.
-* **Sin segunda ronda** sin un ajuste previo al marco que la justifique.
-
-### Reducción del sesgo de evaluación
-
-Cuando sea viable, anonimizar los resultados y ocultar qué condición produjo cada uno. Una segunda persona puede puntuar la calidad del resultado y las omisiones sin conocer la condición. Si evalúa el propio autor del marco, debe reconocer el riesgo de sesgo de confirmación y separar los criterios de puntuación de la preferencia por el método.
-
-### Criterio de interpretación y conservación
-
-No considerar que el marco funciona simplemente porque reduce ramas. La reducción de esfuerzo es favorable solo si no compromete el resultado.
-
-Conservar el Núcleo Mínimo si, en el conjunto de tareas:
-
-* Reduce de forma observable las ramas no solicitadas.
-* Mantiene o mejora la utilidad y la calidad del resultado.
-* No produce un aumento material de omisiones retrospectivas.
-* No introduce cierres prematuros, bloqueos artificiales ni riesgos éticos.
-
-Si reduce ramas pero empeora la calidad, la utilidad o las omisiones, no debe considerarse una mejora. Si los resultados son mixtos, revisar qué modalidad se beneficia y cuál necesita ajustes, en lugar de aceptar o descartar el marco completo por una sola métrica.
-
-Este piloto es exploratorio: con cinco tareas no permite establecer una conclusión estadística generalizable. Su función es detectar señales, fallos de diseño y ajustes necesarios antes de una evaluación más amplia.
-
----
-
-## 8. Referencias
-
-* Amodei, D., Olah, C., Steinhardt, J., Christiano, P., Schulman, J., & Mané, D. (2016). *Concrete Problems in AI Safety*. arXiv:1606.06565.
-* Friedman, B., Kahn, P. H., & Borning, A. (2006). Value Sensitive Design and Information Systems. En *Human-Computer Interaction and Management Information Systems: Foundations* (pp. 348–372). M.E. Sharpe.
-* Simon, H. A. (1955). A Behavioral Model of Rational Choice. *The Quarterly Journal of Economics*, 69(1), 99–118.
-* Simon, H. A. (1956). Rational Choice and the Structure of the Environment. *Psychological Review*, 63(2), 129–138.
-* Singer, R. (2019). *Shape Up: Stop Running in Circles and Ship Work that Matters*. Basecamp.
-* Sweller, J. (1988). Cognitive Load During Problem Solving: Effects on Learning. *Cognitive Science*, 12(2), 257–285.
-* Weinberg, G. M. (1971). *The Psychology of Computer Programming*. Van Nostrand Reinhold.
-* Wiener, N. (1960). Some Moral and Technical Consequences of Automation. *Science*, 131(3410), 1355–1358.
-
-**Nota bibliográfica:** Sweller (1988) respalda la discusión sobre carga cognitiva, pero no fundamenta directamente la idea de que cada incertidumbre se experimente como una deuda. Del mismo modo, la racionalidad limitada no constituye por sí sola una referencia específica sobre la falacia del costo hundido. Estas conexiones se presentan como relaciones conceptuales, no como equivalencias demostradas.
+- Marco: v5 definida.
+- Piloto: en curso.
