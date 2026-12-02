@@ -6,7 +6,7 @@
 
 ## 1. El problema: la divergencia en el trabajo con LLMs
 
-Cuando se trabaja con modelos de lenguaje (LLMs) sin restricciones explícitas de alcance y parada —dependiendo del modelo y del estilo del prompt—, es frecuente que la conversación tienda a expandirse: aparecen ramas conceptuales adicionales durante la exploración, o abstracciones y casos borde no solicitados durante la implementación.
+Cuando se trabaja con modelos de lenguaje (LLMs) sin restricciones explícitas de alcance y parada -dependiendo del modelo y del estilo del prompt-, es frecuente que la conversación tienda a expandirse: aparecen ramas conceptuales adicionales durante la exploración, o abstracciones y casos borde no solicitados durante la implementación.
 
 En el trabajo humano-LLM, esta dinámica puede reforzar una trampa cognitiva habitual: la sensación de que siempre falta una pieza más para que una idea o solución esté suficientemente completa. El resultado puede ser un bucle de divergencia donde:
 
@@ -22,7 +22,7 @@ El problema, sin embargo, tiene dos direcciones. La expansión innecesaria puede
 
 ## 2. Arquitectura del marco: núcleo mínimo y extensión opcional
 
-Para respetar el principio YAGNI (*You Aren't Gonna Need It*) y el propio Límite 6 —mantener las herramientas simples y fáciles de descartar—, el marco se divide en dos niveles.
+Para respetar el principio YAGNI (*You Aren't Gonna Need It*) y el propio Límite 6 -mantener las herramientas simples y fáciles de descartar-, el marco se divide en dos niveles.
 
 ### Núcleo mínimo viable
 
@@ -52,7 +52,7 @@ La modalidad de una iteración no equivale a su utilidad:
 * **Modalidad (`M`):** define la intención operativa de la iteración: explorar, decidir o producir.
 * **Utilidad:** evalúa su contribución real al objetivo.
 
-Una iteración explorativa (`M1`) puede tener alta utilidad aunque no genere código —o incluso si concluye descartando una hipótesis—, siempre que ese resultado ayude a evitar una decisión equivocada. Por el contrario, una iteración de ejecución (`M3`) puede producir código correcto pero inútil si resuelve el problema incorrecto.
+Una iteración explorativa (`M1`) puede tener alta utilidad aunque no genere código -o incluso si concluye descartando una hipótesis-, siempre que ese resultado ayude a evitar una decisión equivocada. Por el contrario, una iteración de ejecución (`M3`) puede producir código correcto pero inútil si resuelve el problema incorrecto.
 
 La utilidad no debe ser certificada unilateralmente por el LLM. El modelo puede describir el resultado y explicar su contribución probable; la evaluación de si acercó el trabajo al objetivo real corresponde al usuario o responsable humano.
 
