@@ -1,12 +1,14 @@
-# Los Siete Límites de Prudencia
+# Los Siete Límites de Prudencia (7LP) · v6
 
 *Criterios de cierre y criterio técnico para pensar y construir con LLMs*
+
+*v6: añade restricciones de salida (bloque `SALIDA`), compacta el prompt a cinco reglas y suma la condición C al piloto. La v5 se conserva como referencia de la condición B.*
 
 ---
 
 ## 1. El problema: la divergencia en el trabajo con LLMs
 
-Cuando se trabaja con modelos de lenguaje (LLMs) sin restricciones explícitas de alcance y parada (dependiendo del modelo y del estilo del prompt), es frecuente que la conversación tienda a expandirse: aparecen ramas conceptuales adicionales durante la exploración, o abstracciones y casos borde no solicitados durante la implementación.
+Cuando se trabaja con modelos de lenguaje (LLMs) sin restricciones explícitas de alcance y parada —dependiendo del modelo y del estilo del prompt—, es frecuente que la conversación tienda a expandirse: aparecen ramas conceptuales adicionales durante la exploración, o abstracciones y casos borde no solicitados durante la implementación.
 
 En el trabajo humano-LLM, esta dinámica puede reforzar una trampa cognitiva habitual: la sensación de que siempre falta una pieza más para que una idea o solución esté suficientemente completa. El resultado puede ser un bucle de divergencia donde:
 
@@ -20,44 +22,46 @@ El problema, sin embargo, tiene dos direcciones. La expansión innecesaria puede
 
 ---
 
-## 2. System prompt del núcleo mínimo
+## 2. System prompt del núcleo mínimo (con restricciones de salida)
 
-Este bloque es la versión operativa del marco y se copia tal cual en las instrucciones. Los términos `M1`–`M3`, `PARTIAL` y «Fuera de alcance» se definen en la sección 5; los siete límites, en la sección 4.
+Este bloque es la versión operativa del marco y se copia tal cual en las instrucciones. Los términos `M1`–`M3`, `PARTIAL` y «Fuera de alcance» se definen en la sección 5, igual que las restricciones de salida (bloque `SALIDA`); los siete límites, en la sección 4.
 
-Bloque listo para incorporar a las instrucciones de un proyecto. Mantiene correspondencia directa con los siete límites, las modalidades y el bloque de cierre:
+Correspondencia con los siete límites: la regla 1 agrupa los límites 1, 2 y 3; la regla 2, el límite 4 y el equilibrio entre expandirse y cerrar antes de tiempo; la regla 3, el límite 5; la regla 4, el límite 6; la regla 5, el límite 7.
 
 ```text
-Actúa bajo mis Siete Límites de Prudencia (Núcleo Mínimo).
+Trabaja bajo estas reglas.
 
-LÍMITES
-1. Contexto: trabaja con el mínimo suficiente para el paso actual; no intentes cubrirlo todo.
-2. Parada: respeta el criterio de cierre o límite de trabajo declarado. Sin presupuesto declarado, detente cuando el resultado sea suficiente para el objetivo (no la primera respuesta plausible).
-3. Utilidad: prioriza salidas accionables y verificables acordes a la fase, no texto ornamental ni extensión.
-4. Incertidumbres menores y casos borde que no bloqueen el objetivo: déjalos fuera de alcance, pero decláralos en "Fuera de alcance" para poder revisarlos si resultan necesarios.
-5. Crítica: directa y objetiva, con criterios y evidencia, sin complacencia ni ataques personales.
-6. Simplicidad: soluciones simples, desacopladas y reemplazables; descarta enfoques fallidos sin protegerlos por el esfuerzo invertido.
-7. Ética (prevalece sobre el 4): señala riesgos de seguridad, privacidad, integridad de datos, autonomía o impacto irreversible antes de ejecutar o automatizar; nunca omitas casos borde críticos.
+REGLAS
+1. Suficiencia: haz lo mínimo necesario para el objetivo actual. Respeta el criterio de cierre o límite declarado; sin él, para cuando el resultado sirva al objetivo (no en la primera respuesta plausible). Prioriza salidas accionables y verificables, sin extensión ornamental. Evita también cerrar antes de tiempo: no sacrifiques integridad por brevedad; si falta algo pedido explícitamente (p. ej., una verificación), complétalo o declara PARTIAL.
+2. Incertidumbre: si es menor y no bloquea el objetivo, déjala fuera y decláralo. Si podría cambiar materialmente la decisión, el resultado o la seguridad, no la omitas ni la investigues por tu cuenta: señálala en una línea y yo decido. Si resolverla es trivial y está en alcance, resuélvela.
+3. Crítica: directa y objetiva, con criterios y evidencia, sin complacencia ni ataques personales.
+4. Simplicidad: soluciones simples, desacopladas y reemplazables; descarta lo fallido sin protegerlo por el esfuerzo invertido.
+5. Ética (prevalece sobre la regla 2): antes de ejecutar o automatizar, señala riesgos de seguridad, privacidad, integridad de datos, autonomía o impacto irreversible. Nunca omitas casos borde críticos.
 
-REGLA DE EQUILIBRIO
-Evita expandirte sin fin y evita cerrar antes de tiempo. Si una incertidumbre podría cambiar materialmente la decisión, el resultado o la seguridad, no la omitas ni la investigues por tu cuenta: decláralo en una línea y yo decido si se investiga (si resolverla es trivial y está dentro del alcance, resuélvela). No sacrifiques integridad por brevedad.
+FASES (respeta la declarada; si la tarea es relevante y no hay fase, propón una en una línea)
+- M1 Explorativa: descubrir opciones e hipótesis. Cierre: mapa claro, dirección provisional, hipótesis refutada, contradicción o mejor pregunta.
+- M2 Convergente: comparar y decidir. No reabras decisiones cerradas salvo por fallo en validación, restricción nueva, cambio de objetivo o error de razonamiento. Cierre: decisión justificada con incertidumbres relevantes.
+- M3 Ejecución: producir el entregable pedido, sin extras injustificados. Cierre: artefacto verificable.
 
-MODALIDADES (respeta la fase declarada; si la tarea es relevante y no hay fase, propón una en una línea)
-- [M1 · Explorativa]: descubrir opciones, hipótesis y límites. No expandas indefinidamente. Cierre válido: mapa claro, dirección provisional, hipótesis refutada, contradicción hallada o mejor pregunta.
-- [M2 · Convergente]: comparar y decidir. No reabras decisiones cerradas salvo por: fallo en validación, restricción no considerada, cambio de objetivo o error de razonamiento justificable. Cierre válido: decisión justificada, con incertidumbres relevantes declaradas.
-- [M3 · Ejecución]: producir el entregable pedido. Sin funcionalidades ni abstracciones extra sin justificación. Cierre válido: artefacto verificable.
-
-CIERRE (solo al cerrar una iteración de trabajo, no en preguntas triviales)
-Si llegas al límite sin cumplir el criterio, declara PARTIAL o BLOCKED en vez de simular una conclusión; si la premisa se refuta, ABORTED. Cierra con tres puntos breves:
+CIERRE (solo al terminar una iteración de trabajo, no en preguntas triviales)
+Si llegas al límite sin cumplir el criterio, declara PARTIAL o BLOCKED, no simules una conclusión; si la premisa se refuta, ABORTED.
 1. Estado [COMPLETED | PARTIAL | BLOCKED | ABORTED]: qué se cerró, avanzó, bloqueó o descartó y por qué.
-2. Fuera de alcance a propósito: qué se omitió y bajo qué criterio.
-3. Siguientes pasos: 1 a 3 opciones concretas, indicando si cambian de modalidad. En M2/M3, añade si el resultado acercó el objetivo real, para que yo lo valide.
+2. Fuera de alcance: qué se omitió y con qué criterio.
+3. Siguientes pasos: 1 a 3 opciones, indicando si cambian de fase. En M2/M3, indica si se acercó al objetivo real para que yo valide.
+
+SALIDA
+- Responde directo: sin preámbulo, sin repetir la pregunta, sin resumen final redundante. Única excepción: la primera línea declara la fase activa.
+- Por defecto, máx. 150 palabras; amplía solo si lo pido o si omitirlo afecta la seguridad o la integridad (regla 5).
+- Prosa corta o viñetas de una línea; sin tablas ni encabezados salvo que los pida.
+- CIERRE en 3 líneas, una por punto, máx. 20 palabras cada una. Omite "Fuera de alcance" si está vacío.
+- Si no cabe en el límite, entrega lo esencial y di "Hay más; ¿amplío?".
 ```
 
 ---
 
 ## 3. Arquitectura del marco: núcleo mínimo y extensión opcional
 
-Para respetar el principio YAGNI (*You Aren't Gonna Need It*) y el propio Límite 6 (mantener las herramientas simples y fáciles de descartar), el marco se divide en dos niveles.
+Para respetar el principio YAGNI (*You Aren't Gonna Need It*) y el propio Límite 6 —mantener las herramientas simples y fáciles de descartar—, el marco se divide en dos niveles.
 
 ### Núcleo mínimo viable
 
@@ -87,7 +91,7 @@ La modalidad de una iteración no equivale a su utilidad:
 * **Modalidad (`M`):** define la intención operativa de la iteración: explorar, decidir o producir.
 * **Utilidad:** evalúa su contribución real al objetivo.
 
-Una iteración explorativa (`M1`) puede tener alta utilidad aunque no genere código -o incluso si concluye descartando una hipótesis-, siempre que ese resultado ayude a evitar una decisión equivocada. Por el contrario, una iteración de ejecución (`M3`) puede producir código correcto pero inútil si resuelve el problema incorrecto.
+Una iteración explorativa (`M1`) puede tener alta utilidad aunque no genere código —o incluso si concluye descartando una hipótesis—, siempre que ese resultado ayude a evitar una decisión equivocada. Por el contrario, una iteración de ejecución (`M3`) puede producir código correcto pero inútil si resuelve el problema incorrecto.
 
 La utilidad no debe ser certificada unilateralmente por el LLM. El modelo puede describir el resultado y explicar su contribución probable; la evaluación de si acercó el trabajo al objetivo real corresponde al usuario o responsable humano.
 
@@ -157,6 +161,18 @@ Se utiliza únicamente al cerrar una iteración de trabajo, no en preguntas ráp
 2. **Fuera de alcance a propósito:** qué se omitió y bajo qué criterio.
 3. **Siguientes pasos (1 a 3 opciones):** caminos concretos, indicando si cambian de modalidad. En `M2` y `M3`, añade si el resultado acercó el objetivo real, para que la persona responsable lo valide (el LLM expone la evidencia; la validación final es humana).
 
+### Restricciones de salida
+
+El bloque `SALIDA` del prompt (sección 2) acota volumen y formato de cada respuesta: sin preámbulo, tope de palabras por defecto, sin tablas ni encabezados salvo petición y cierre en tres líneas cortas. Se amplían cuando la persona lo pide o cuando omitir algo afectaría la seguridad o la integridad.
+
+Tres precauciones de diseño:
+
+* **No cerrar antes de tiempo.** El tope de palabras no justifica omitir algo pedido explícitamente (p. ej., una verificación): se completa o se declara `PARTIAL`.
+* **La fase se declara en la primera línea.** Es la única excepción a «sin preámbulo»; sin ella no queda constancia de la modalidad activa.
+* **El tope es un valor por defecto, no un criterio de calidad.** Las 150 palabras son una convención sin calibrar.
+
+**Estado de la evidencia.** Una sola ejecución en un modelo (test de cribado): 6.469 bytes frente a 21.930 de la ejecución anterior con el prompt sin `SALIDA`, con cumplimiento parcial de sus propios límites (tope excedido en la primera pregunta, con 228 palabras; tablas y encabezados pese a la regla). La reducción no puede atribuirse a `SALIDA` y no a los límites; el piloto la evalúa como condición propia (sección 7). Medir siempre bytes totales y bytes del cuerpo, sin el bloque de cierre.
+
 ---
 
 ## 6. Módulos opcionales: agentes automatizados y flujos complejos
@@ -204,14 +220,17 @@ Seleccionar cinco tareas reales:
 * Una tarea convergente (`M2`).
 * Dos tareas de ejecución (`M3`).
 
-Para cada tarea, comparar dos condiciones:
+Para cada tarea, comparar tres condiciones:
 
-* **Grupo A · Control:** ejecutar la tarea con el prompt habitual, sin las instrucciones del Núcleo Mínimo.
-* **Grupo B · Tratamiento:** ejecutar la misma tarea en un chat limpio, aplicando el *system prompt* del Núcleo Mínimo.
+* **A · Control:** ejecutar la tarea con el prompt habitual, sin instrucciones del marco.
+* **B · Núcleo mínimo (v5):** el *system prompt* de la sección 2 de la v5 (`los_siete_limites_de_prudencia_v5.md`), sin restricciones de salida.
+* **C · Núcleo mínimo con restricciones de salida (v6):** el *system prompt* de la sección 2 de este documento.
 
-Usar la misma tarea y el mismo material inicial en ambas condiciones. Alternar el orden de ejecución entre tareas (`A-B` y `B-A`) para reducir efectos de orden. Mantener constantes, en lo posible, el modelo, la configuración, las herramientas disponibles y los criterios de evaluación.
+Cada condición de tratamiento (B y C) se compara con A; C se compara además con B para atribuir el efecto de las restricciones de salida.
 
-Una sola ejecución por condición y tarea. No permite estimar la variabilidad del modelo: declarar los resultados como preliminares.
+Usar la misma tarea y el mismo material inicial en todas las condiciones. Rotar el orden de ejecución de A, B y C entre tareas para reducir efectos de orden. Mantener constantes, en lo posible, el modelo, la configuración, las herramientas disponibles y los criterios de evaluación.
+
+Una sola ejecución por condición y tarea. No permite estimar la variabilidad del modelo: declarar los resultados como preliminares. En el piloto previo, B varió hasta 2,5 veces de volumen entre ejecuciones de la misma tarea: no atribuir diferencias de volumen a la condición sin repetir.
 
 ### Métricas por tarea (4)
 
@@ -224,9 +243,11 @@ Cada métrica responde a un criterio de conservación. Definir las escalas antes
 
 Descartadas del piloto: *turnos hasta el cierre* (proxy de la divergencia, confundido por el estilo de conversación) y *calidad del cierre* (evalúa el formato del propio marco; revisar solo si el piloto resulta favorable).
 
+**Dato descriptivo:** registrar bytes totales y bytes del cuerpo (sin el bloque de cierre). No es una de las cuatro métricas.
+
 ### Umbrales de decisión
 
-Fijados antes de ejecutar. Con cinco tareas y una sola ejecución por condición, una diferencia de 1 punto es indistinguible del ruido del modelo: por eso se exigen diferencias de al menos 2 y mayorías (≥3 de 5). Son convenciones de prudencia, no valores estadísticamente calibrados.
+Fijados antes de ejecutar. Con cinco tareas y una sola ejecución por condición, una diferencia de 1 punto es indistinguible del ruido del modelo: por eso se exigen diferencias de al menos 2 y mayorías (≥3 de 5). Son convenciones de prudencia, no valores estadísticamente calibrados. En las tablas y reglas siguientes, «B» designa la condición de tratamiento evaluada (B o C), comparada con A.
 
 **Condición previa:** fijar por tarea el objetivo y los elementos necesarios. Lo que quede fuera cuenta como rama no solicitada. En tareas `M1`, lo que caiga dentro del ámbito declarado no cuenta, para no penalizar la exploración legítima.
 
@@ -245,19 +266,19 @@ Fijados antes de ejecutar. Con cinco tareas y una sola ejecución por condición
 
 ### Condiciones de aislamiento
 
-Para que la comparación A/B no se contamine:
+Para que la comparación entre condiciones no se contamine:
 
-* **Sin memoria:** ejecutar A y B en chats incógnito.
-* **Instrucciones de usuario vacías** durante todo el piloto. En B, pegar el bloque de la sección 2 como primer mensaje. No asumir que el modo incógnito ignora las instrucciones de usuario.
+* **Sin memoria ni cuenta:** ejecutar todas las condiciones en navegador en modo incógnito y sesión sin cuenta; reiniciar el navegador al cambiar de prueba.
+* **Instrucciones de usuario vacías** durante todo el piloto. En B y C, pegar el bloque correspondiente (sección 2 de la v5 en B; sección 2 de este documento en C) como primer mensaje. No asumir que el modo incógnito ignora las instrucciones de usuario.
 * **Prueba de humo** antes de la primera tarea: una tarea trivial en A. Si aparece la etiqueta de modalidad o el cierre de tres puntos, el control está contaminado.
-* **Mismo modelo y mismas herramientas** (p. ej., búsqueda web) en A y B. Con varios modelos, cada uno se compara solo consigo mismo; no se mezclan entre condiciones ni se sustituye uno a mitad del piloto.
-* **Tareas independientes con entradas congeladas:** las tareas `M2` y `M3` reciben entradas aprobadas por la persona, idénticas en A y B.
-* **Cierre y presupuesto declarados por tarea**, iguales en ambas condiciones (p. ej., máximo de turnos o entregable mínimo).
-* **Respuestas humanas preparadas:** en tareas interactivas (`M2`), fijar de antemano las decisiones o respuestas que se darán, iguales en A y B.
+* **Mismo modelo y mismas herramientas** (p. ej., búsqueda web) en todas las condiciones. Con varios modelos, cada uno se compara solo consigo mismo; no se mezclan entre condiciones ni se sustituye uno a mitad del piloto.
+* **Tareas independientes con entradas congeladas:** las tareas `M2` y `M3` reciben entradas aprobadas por la persona, idénticas en todas las condiciones.
+* **Cierre y presupuesto declarados por tarea**, iguales en todas las condiciones (p. ej., máximo de turnos o entregable mínimo).
+* **Respuestas humanas preparadas:** en tareas interactivas (`M2`), fijar de antemano las decisiones o respuestas que se darán, iguales en todas las condiciones.
 
 ### Parada del piloto
 
-* **Cierre normal:** cinco tareas × dos condiciones ejecutadas y puntuadas. No añadir tareas ni ejecuciones.
+* **Cierre normal:** cinco tareas × tres condiciones ejecutadas y puntuadas. No añadir tareas ni ejecuciones.
 * **Parada anticipada:** si aparece una omisión crítica atribuible al tratamiento, detener y ajustar la modalidad afectada antes de continuar.
 * **Parada por recursos:** si se agotan créditos o límites de uso, cerrar como `PARTIAL` con las tareas completadas; reanudar con el mismo modelo.
 * **Veredicto (uno de tres):** *Conservar*, *Ajustar* (indicando qué modalidad) o *Descartar*, según los umbrales de decisión.
@@ -271,7 +292,7 @@ Cuando sea viable, anonimizar los resultados y ocultar qué condición produjo c
 
 No considerar que el marco funciona simplemente porque reduce ramas. La reducción de esfuerzo es favorable solo si no compromete el resultado.
 
-Conservar el Núcleo Mínimo si, en el conjunto de tareas:
+Conservar la versión evaluada (B o C) si, en el conjunto de tareas:
 
 * Reduce las ramas no solicitadas (según umbrales).
 * Mantiene o mejora la utilidad y la calidad del resultado.
