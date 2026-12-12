@@ -1,4 +1,4 @@
-# Los Siete Límites de Prudencia
+# Los Siete Límites de Prudencia · v5
 
 *Criterios de cierre y criterio técnico para pensar y construir con LLMs*
 
